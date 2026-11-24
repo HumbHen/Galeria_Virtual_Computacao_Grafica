@@ -1,6 +1,6 @@
 # Entre Formas
 
-Galeria virtual da disciplina de Computação Gráfica do CEFET-MG. A sala tem cinco quadros texturizados, duas esculturas giratórias e um refletor por obra. A visita acontece em primeira pessoa.
+Galeria virtual da disciplina de Computação Gráfica do CEFET-MG. A sala tem cinco quadros com atividades da disciplina, três esculturas giratórias e um refletor por obra. A visita acontece em primeira pessoa.
 
 ![Vista inicial da galeria Entre Formas](docs/galeria.jpg)
 
@@ -30,7 +30,17 @@ Se o Linux acusar ausência de OpenGL ou do backend de janela, confira as biblio
 
 ## Personalizar os quadros
 
-Os cinco arquivos de `texturas/01.png` a `texturas/05.png` são ilustrações geométricas que servem como acervo inicial. Substitua um arquivo de mesmo nome ou edite a entrada correspondente em `QUADROS`, em [galeria/cena.py](galeria/cena.py), para apontar para outra imagem PNG ou JPG dentro da pasta `texturas`. A moldura se adapta à proporção da foto. Os números 01–03 seguem da esquerda para a direita na parede do fundo. O 04 fica à esquerda e o 05 à direita. Se trocar o título de uma obra, atualize também o arquivo `legenda-N.png` correspondente.
+As texturas em `texturas/01.png` a `texturas/05.png` são as capturas das atividades do semestre.
+
+| Arquivo | Obra | Posição |
+| --- | --- | --- |
+| `01.png` | Casa 3D com textura | Fundo, à esquerda |
+| `02.png` | Obra de Arte OpenGL | Fundo, ao centro |
+| `03.png` | Desafio do Chroma Key | Fundo, à direita |
+| `04.png` | Satélites Espaciais | Parede esquerda |
+| `05.png` | Desafio do Braço Robótico | Parede direita |
+
+Para trocar uma captura, substitua o arquivo ou edite a entrada correspondente em `QUADROS`, em [galeria/cena.py](galeria/cena.py). A moldura se adapta à proporção da imagem. Se trocar o título, atualize também o arquivo `legenda-N.png` correspondente.
 
 ## Onde estão os conceitos
 
@@ -40,7 +50,7 @@ Os cinco arquivos de `texturas/01.png` a `texturas/05.png` são ilustrações ge
 | 15 | [main.py](main.py) | Janela, eventos, teclado e temporização com GLFW |
 | 16–17 | [render.py](galeria/render.py), [shaders](shaders) | VAO, VBO, EBO, atributos, GLSL, UV e mipmaps |
 | 18–20 | [camera.py](galeria/camera.py), [galeria.vert](shaders/galeria.vert) | Câmera virtual, perspectiva e composição modelo–vista–projeção |
-| 22–23 | [malhas.py](galeria/malhas.py) | Toro paramétrico, bipirâmide e triangulação |
+| 22–23 | [malhas.py](galeria/malhas.py) | Anel elíptico, pirâmide triangulada e esfera desenhada com linhas |
 | Exercícios de iluminação | [galeria.frag](shaders/galeria.frag) | Phong por fragmento com refletores cônicos |
 
 O [relatório técnico](docs/relatorio.md) detalha as escolhas e registra a verificação.
@@ -51,7 +61,7 @@ O [relatório técnico](docs/relatorio.md) detalha as escolhas e registra a veri
 | --- | --- |
 | 0–1 min | Apresente o tema, abra a galeria e mostre a vista inicial. |
 | 1–3 min | Ande com WASD e mouse e aproxime-se de um quadro lateral. Explique a coordenada UV e os filtros de textura. |
-| 3–5 min | Passe perto de um pedestal e use **P**. Mostre a rotação em Y, o toro e a bipirâmide. |
+| 3–5 min | Passe perto de um pedestal e use **P**. Mostre a rotação em Y, a escala que forma a elipse, as faces da pirâmide e as linhas da esfera. |
 | 5–7 min | Use **L** duas vezes e compare a componente ambiente com os cones. Explique o produto escalar, a atenuação e o brilho especular. |
 | 7–9 min | Mostre o shader de vértices e relacione modelo, vista e projeção com a navegação. |
 | 9–10 min | Informe o link do repositório do grupo e reserve tempo para perguntas. |

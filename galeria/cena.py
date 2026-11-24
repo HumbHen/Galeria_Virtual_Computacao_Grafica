@@ -12,7 +12,8 @@ from .render import Malha, Material, RAIZ, carregar_textura, rgb
 METADE_LARGURA = 5.5
 METADE_PROFUNDIDADE = 5.2
 ALTURA = 3.62
-PEDESTAIS = ((-1.02, -.36), (1.02, -.36))
+PEDESTAIS = ((-2.42, -.55), (0.00, -.55), (2.42, -.55))
+TOPO_PEDESTAL = .91
 MEIA_LARGURA_PEDESTAL = .47
 
 
@@ -47,7 +48,8 @@ class Galeria:
         self.cubo = Malha(*malhas.cubo())
         self.plano = Malha(*malhas.quadrado())
         self.toro = Malha(*malhas.toro())
-        self.cristal = Malha(*malhas.bipiramide())
+        self.piramide = Malha(*malhas.piramide())
+        self.esfera = Malha(*malhas.esfera_vazada(), modo=GL.GL_LINES)
         self.objetos = []
         self.texturas = []
         self.luzes = []
@@ -55,8 +57,8 @@ class Galeria:
         self.lampada = Material(rgb("343b3d"), especular=.10)
         self.lente = Material(rgb("ffddab"), emissao=.75, especular=0)
         self.bronze = Material(rgb("c88049"), especular=.95, brilho=46)
-        self.bronze_claro = Material(rgb("efba70"), especular=.8, brilho=52)
-        self.verde = Material(rgb("327a80"), especular=.66, brilho=38)
+        self.azul = Material(rgb("345efe"), especular=.11, brilho=38)
+        self.ciano = Material(rgb("39dcff"), especular=.19, brilho=28, emissao=.18)
         self.montar_sala()
         for indice, quadro in enumerate(QUADROS, 1):
             self.montar_quadro(indice, quadro)
@@ -110,7 +112,7 @@ class Galeria:
              Material(textura=textura, especular=.025, brilho=28)),
         ])
         legenda, proporcao_legenda = self.textura(f"legenda-{indice}.png")
-        modelo = ancora @ translacao(0, -altura / 2 - .185, .012) @ escala(.68, .68 / proporcao_legenda, 1)
+        modelo = ancora @ translacao(0, -altura / 2 - .185, .012) @ escala(.86, .86 / proporcao_legenda, 1)
         self.objetos.append((self.plano, modelo, Material(textura=legenda, emissao=.60, especular=0)))
 
         frente = np.array([np.sin(quadro.giro), 0, np.cos(quadro.giro)])
@@ -122,17 +124,17 @@ class Galeria:
     def montar_pedestais(self):
         plinto = Material(rgb("b5a692"), especular=.03)
         friso = Material(rgb("655344"), especular=.18)
-        for i, (x, z) in enumerate(PEDESTAIS):
+        cores = ("ffdeb2", "d8e6ff", "d7f7ff")
+        deslocamentos = (-.38, 0, .38)
+        for i, ((x, z), cor, deslocamento) in enumerate(zip(PEDESTAIS, cores, deslocamentos)):
             self.caixa((x, .04, z), (.94, .08, .94), friso)
             self.caixa((x, .46, z), (.85, .76, .85), plinto)
-            self.caixa((x, .875, z), (.94, .07, .94), plinto)
-            self.caixa((x, .93, z), (.25, .04, .25), friso)
+            self.caixa((x, TOPO_PEDESTAL - .035, z), (.94, .07, .94), plinto)
             legenda, proporcao = self.textura(f"legenda-{6 + i}.png")
-            modelo = translacao(x, .71, z + .427) @ escala(.45, .45 / proporcao, 1)
+            modelo = translacao(x, .71, z + .427) @ escala(.53, .53 / proporcao, 1)
             self.objetos.append((self.plano, modelo, Material(textura=legenda, emissao=.55, especular=0)))
-            cor = rgb("ffdeb2") if i == 0 else rgb("d8ecff")
-            deslocamento = -.43 if i == 0 else .43
-            self.adicionar_spot((x + deslocamento, ALTURA - .09, -.20), (x, 1.42, z), 12, 23, 5.1, cor)
+            self.adicionar_spot((x + deslocamento, ALTURA - .09, -.20), (x, 1.31, z),
+                                12, 23, 4.7, rgb(cor))
 
     def adicionar_spot(self, fixacao, alvo, interno, externo, intensidade, cor):
         fixacao = np.array(fixacao)
@@ -156,15 +158,21 @@ class Galeria:
                 material = self.lampada
             renderizador.desenhar(malha, modelo, material)
 
-        (x, z), (x2, z2) = PEDESTAIS
-        orbita = translacao(x, 1.285, z) @ rotacao_y(.38 + tempo * .72)
-        renderizador.desenhar(self.toro, orbita @ rotacao_x(.39) @ escala(.78, .78, .78), self.bronze)
-        renderizador.desenhar(self.toro, orbita @ rotacao_y(1.44) @ rotacao_z(.45) @ escala(.57, .57, .57),
-                              self.bronze_claro)
-        dobra = translacao(x2, 1.247, z2) @ rotacao_y(-.36 - tempo * .86) @ rotacao_z(-.16) @ escala(.93, .8, .93)
-        renderizador.desenhar(self.cristal, dobra, self.verde)
+        (x_elipse, z_elipse), (x_piramide, z_piramide), (x_esfera, z_esfera) = PEDESTAIS
+
+        # Escala não uniforme transforma o toro circular em um anel elíptico.
+        elipse = (translacao(x_elipse, TOPO_PEDESTAL + .333, z_elipse)
+                  @ rotacao_y(.26 + tempo * .72) @ escala(.96, .70, .70))
+        renderizador.desenhar(self.toro, elipse, self.bronze)
+
+        piramide = translacao(x_piramide, TOPO_PEDESTAL, z_piramide) @ rotacao_y(.64 + tempo * .86)
+        renderizador.desenhar(self.piramide, piramide, self.azul)
+
+        esfera = (translacao(x_esfera, TOPO_PEDESTAL + .40, z_esfera)
+                  @ rotacao_y(-.25 + tempo * .65) @ rotacao_z(.24))
+        renderizador.desenhar(self.esfera, esfera, self.ciano)
 
     def liberar(self):
-        for malha in (self.cubo, self.plano, self.toro, self.cristal):
+        for malha in (self.cubo, self.plano, self.toro, self.piramide, self.esfera):
             malha.liberar()
         GL.glDeleteTextures(self.texturas)

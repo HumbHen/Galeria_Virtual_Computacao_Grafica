@@ -19,10 +19,11 @@ def rgb(hexadecimal):
 
 
 class Malha:
-    def __init__(self, vertices, indices):
+    def __init__(self, vertices, indices, modo=GL.GL_TRIANGLES):
         vertices = np.array(vertices, dtype=np.float32)
         indices = np.array(indices, dtype=np.uint32)
         self.total_indices = len(indices)
+        self.modo = modo
 
         self.vao = GL.glGenVertexArrays(1)
         self.vbo = GL.glGenBuffers(1)
@@ -43,7 +44,7 @@ class Malha:
 
     def desenhar(self):
         GL.glBindVertexArray(self.vao)
-        GL.glDrawElements(GL.GL_TRIANGLES, self.total_indices, GL.GL_UNSIGNED_INT, None)
+        GL.glDrawElements(self.modo, self.total_indices, GL.GL_UNSIGNED_INT, None)
 
     def liberar(self):
         GL.glDeleteBuffers(2, [self.vbo, self.ebo])

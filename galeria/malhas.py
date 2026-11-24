@@ -54,18 +54,52 @@ def toro(fatias=64, lados=24, raio=0.39, tubo=0.086):
     return vertices, indices
 
 
-def bipiramide(lados=5):
-    """Faces independentes dão ao cristal arestas com normais descontínuas."""
+def piramide():
+    """Base quadrada e quatro faces laterais com normais planas."""
+    m = .33
+    base = [(-m, 0, m), (m, 0, m), (m, 0, -m), (-m, 0, -m)]
+    topo = (0, .76, 0)
+    triangulos = [(base[i], base[(i + 1) % 4], topo) for i in range(4)]
+    triangulos.extend([(base[0], base[2], base[1]), (base[0], base[3], base[2])])
+
     vertices, indices = [], []
-    angulos = np.arange(lados) * (2 * np.pi / lados)
-    cintura = [(np.cos(a) * .36, .04, -np.sin(a) * .36) for a in angulos]
-    topo, base = (.11, .60, -.05), (-.05, -.39, .04)
-    for i, atual in enumerate(cintura):
-        seguinte = cintura[(i + 1) % lados]
-        for pontos in ((topo, atual, seguinte), (base, seguinte, atual)):
-            a, b, c = np.array(pontos)
-            normal = normalizar(np.cross(b - a, c - a))
-            for ponto in pontos:
-                indices.append(len(vertices))
-                vertices.append((*ponto, *normal, 0, 0))
+    for pontos in triangulos:
+        a, b, c = np.array(pontos)
+        normal = normalizar(np.cross(b - a, c - a))
+        for ponto in pontos:
+            indices.append(len(vertices))
+            vertices.append((*ponto, *normal, 0, 0))
+    return vertices, indices
+
+
+def esfera_vazada(raio=.40, meridianos=12, paralelos=9):
+    """Meridianos e paralelos independentes, desenhados como segmentos."""
+    vertices, indices = [], []
+
+    def curva(pontos, fechar=False):
+        inicio = len(vertices)
+        for ponto in pontos:
+            # Em uma esfera, a normal radial é a posição dividida pelo raio.
+            vertices.append((*ponto, *(ponto / raio), 0, 0))
+        fim = len(vertices) - 1
+        for i in range(inicio, fim):
+            indices.extend((i, i + 1))
+        if fechar:
+            indices.extend((fim, inicio))
+
+    latitudes = np.linspace(-np.pi / 2, np.pi / 2, 33)
+    for u in np.linspace(0, 2 * np.pi, meridianos, endpoint=False):
+        curva(raio * np.column_stack((
+            np.cos(latitudes) * np.cos(u),
+            np.sin(latitudes),
+            np.cos(latitudes) * np.sin(u),
+        )))
+
+    longitudes = np.linspace(0, 2 * np.pi, 64, endpoint=False)
+    for v in np.linspace(-np.pi / 2, np.pi / 2, paralelos + 2)[1:-1]:
+        curva(raio * np.column_stack((
+            np.cos(v) * np.cos(longitudes),
+            np.full_like(longitudes, np.sin(v)),
+            np.cos(v) * np.sin(longitudes),
+        )), fechar=True)
     return vertices, indices

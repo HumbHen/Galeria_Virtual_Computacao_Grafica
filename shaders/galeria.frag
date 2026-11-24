@@ -1,6 +1,6 @@
 #version 330 core
 
-const int TOTAL_SPOTS = 7;
+const int TOTAL_SPOTS = 8;
 
 struct Spotlight {
     vec3 posicao;
