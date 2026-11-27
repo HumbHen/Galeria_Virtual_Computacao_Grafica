@@ -47,8 +47,8 @@ def perspectiva(fov, aspecto, perto, longe):
     ], dtype=np.float32)
 
 
-def olhar_de(posicao, frente):
-    direita = normalizar(np.cross(frente, [0, 1, 0]))
+def olhar_de(posicao, frente, cima=(0, 1, 0)):
+    direita = normalizar(np.cross(frente, cima))
     acima = np.cross(direita, frente)
     matriz = np.eye(4, dtype=np.float32)
     matriz[:3, :3] = [direita, acima, -frente]

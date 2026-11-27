@@ -7,6 +7,7 @@ from OpenGL import GL
 
 from galeria.camera import Camera
 from galeria.cena import Galeria
+from galeria.particulas import Particulas
 from galeria.render import Renderizador
 
 TITULO = "Entre Formas | WASD + mouse | L: luzes | P: rotação | R: retorno | Esc: sair"
@@ -35,7 +36,8 @@ def main():
         camera = Camera()
         renderizador = Renderizador()
         galeria = Galeria()
-        renderizador.definir_luzes(galeria.luzes)
+        renderizador.definir_luzes(galeria.luzes, galeria.indices_sombra)
+        particulas = Particulas(galeria.luzes)
         spots_ligados, animando = True, True
         tempo = 0.0
 
@@ -69,13 +71,15 @@ def main():
             camera.mover_teclado(janela, dt)
             if animando:
                 tempo += dt
-            renderizador.iniciar_quadro(
-                largura, altura, camera.posicao, camera.vista(),
-                camera.projecao(largura, altura), spots_ligados,
-            )
+            vista = camera.vista()
+            projecao = camera.projecao(largura, altura)
+            renderizador.iniciar_quadro(largura, altura, camera.posicao, vista, projecao, spots_ligados)
             galeria.desenhar(renderizador, tempo, spots_ligados)
+            if spots_ligados:
+                particulas.desenhar(vista, projecao, atual)
             glfw.swap_buffers(janela)
 
+        particulas.liberar()
         galeria.liberar()
         renderizador.liberar()
     finally:

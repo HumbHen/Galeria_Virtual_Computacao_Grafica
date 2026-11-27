@@ -62,7 +62,10 @@ class Galeria:
         self.montar_sala()
         for indice, quadro in enumerate(QUADROS, 1):
             self.montar_quadro(indice, quadro)
+        primeiro_pedestal = len(self.luzes)
         self.montar_pedestais()
+        self.indices_sombra = range(primeiro_pedestal, len(self.luzes))
+        self.objetos_sombra = tuple(objeto for objeto in self.objetos if objeto[0] is self.cubo)
 
     def textura(self, nome, repetir=False):
         identificador, proporcao = carregar_textura(RAIZ / "texturas" / nome, repetir)
@@ -126,14 +129,18 @@ class Galeria:
         friso = Material(rgb("655344"), especular=.18)
         cores = ("ffdeb2", "d8e6ff", "d7f7ff")
         deslocamentos = (-.38, 0, .38)
-        for i, ((x, z), cor, deslocamento) in enumerate(zip(PEDESTAIS, cores, deslocamentos)):
+        # O trilho de trás faz a sombra da pirâmide aparecer à frente do pedestal.
+        trilhos = (-.20, -1.78, -.20)
+        for i, ((x, z), cor, deslocamento, z_trilho) in enumerate(
+            zip(PEDESTAIS, cores, deslocamentos, trilhos)
+        ):
             self.caixa((x, .04, z), (.94, .08, .94), friso)
             self.caixa((x, .46, z), (.85, .76, .85), plinto)
             self.caixa((x, TOPO_PEDESTAL - .035, z), (.94, .07, .94), plinto)
             legenda, proporcao = self.textura(f"legenda-{6 + i}.png")
             modelo = translacao(x, .71, z + .427) @ escala(.53, .53 / proporcao, 1)
             self.objetos.append((self.plano, modelo, Material(textura=legenda, emissao=.55, especular=0)))
-            self.adicionar_spot((x + deslocamento, ALTURA - .09, -.20), (x, 1.31, z),
+            self.adicionar_spot((x + deslocamento, ALTURA - .09, z_trilho), (x, 1.31, z),
                                 12, 23, 4.7, rgb(cor))
 
     def adicionar_spot(self, fixacao, alvo, interno, externo, intensidade, cor):
@@ -151,26 +158,36 @@ class Galeria:
         lente = translacao(*(fixacao + .25 * direcao)) @ base @ escala(.155, .035, .155)
         self.objetos.extend([(self.cubo, corpo, self.lampada), (self.cubo, lente, self.lente)])
 
+    def esculturas(self, tempo):
+        (x_elipse, z_elipse), (x_piramide, z_piramide), (x_esfera, z_esfera) = PEDESTAIS
+
+        # Escala não uniforme transforma o toro circular em um anel elíptico.
+        elipse = (translacao(x_elipse, TOPO_PEDESTAL + .333, z_elipse)
+                  @ rotacao_y(.26 + tempo * .72) @ escala(.96, .70, .70))
+
+        piramide = translacao(x_piramide, TOPO_PEDESTAL, z_piramide) @ rotacao_y(.64 + tempo * .86)
+
+        esfera = (translacao(x_esfera, TOPO_PEDESTAL + .40, z_esfera)
+                  @ rotacao_y(-.25 + tempo * .65) @ rotacao_z(.24))
+        return (
+            (self.toro, elipse, self.bronze),
+            (self.piramide, piramide, self.azul),
+            (self.esfera, esfera, self.ciano),
+        )
+
     def desenhar(self, renderizador, tempo, spots_ligados):
+        esculturas = self.esculturas(tempo)
+        if spots_ligados:
+            renderizador.gravar_sombra(self.objetos_sombra + esculturas)
+
         for malha, modelo, material in self.objetos:
             # O visor da luminária apaga junto com a contribuição do cone.
             if material is self.lente and not spots_ligados:
                 material = self.lampada
             renderizador.desenhar(malha, modelo, material)
 
-        (x_elipse, z_elipse), (x_piramide, z_piramide), (x_esfera, z_esfera) = PEDESTAIS
-
-        # Escala não uniforme transforma o toro circular em um anel elíptico.
-        elipse = (translacao(x_elipse, TOPO_PEDESTAL + .333, z_elipse)
-                  @ rotacao_y(.26 + tempo * .72) @ escala(.96, .70, .70))
-        renderizador.desenhar(self.toro, elipse, self.bronze)
-
-        piramide = translacao(x_piramide, TOPO_PEDESTAL, z_piramide) @ rotacao_y(.64 + tempo * .86)
-        renderizador.desenhar(self.piramide, piramide, self.azul)
-
-        esfera = (translacao(x_esfera, TOPO_PEDESTAL + .40, z_esfera)
-                  @ rotacao_y(-.25 + tempo * .65) @ rotacao_z(.24))
-        renderizador.desenhar(self.esfera, esfera, self.ciano)
+        for malha, modelo, material in esculturas:
+            renderizador.desenhar(malha, modelo, material)
 
     def liberar(self):
         for malha in (self.cubo, self.plano, self.toro, self.piramide, self.esfera):

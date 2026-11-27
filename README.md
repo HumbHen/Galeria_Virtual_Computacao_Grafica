@@ -1,6 +1,6 @@
 # Entre Formas
 
-Galeria virtual da disciplina de Computação Gráfica do CEFET-MG. A sala tem cinco quadros com atividades da disciplina, três esculturas giratórias e um refletor por obra. A visita acontece em primeira pessoa.
+Galeria virtual da disciplina de Computação Gráfica do CEFET-MG. A sala tem cinco quadros com atividades da disciplina, três esculturas giratórias e um refletor por obra. A visita acontece em primeira pessoa. Os três refletores dos pedestais projetam sombras, e as luminárias emitem pequenos pontos luminosos ao longo dos feixes.
 
 ![Vista inicial da galeria Entre Formas](docs/galeria.jpg)
 
@@ -23,7 +23,7 @@ Se o Linux acusar ausência de OpenGL ou do backend de janela, confira as biblio
 | --- | --- |
 | **W / A / S / D** | Andar pela sala |
 | **Mouse** | Olhar ao redor |
-| **L** | Alternar os refletores e comparar com a iluminação ambiente |
+| **L** | Alternar os refletores, as sombras e as partículas |
 | **P** | Pausar ou retomar as esculturas |
 | **R** | Retornar à posição inicial da câmera |
 | **Esc** | Fechar a galeria |
@@ -51,7 +51,8 @@ Para trocar uma captura, substitua o arquivo ou edite a entrada correspondente e
 | 16–17 | [render.py](galeria/render.py), [shaders](shaders) | VAO, VBO, EBO, atributos, GLSL, UV e mipmaps |
 | 18–20 | [camera.py](galeria/camera.py), [galeria.vert](shaders/galeria.vert) | Câmera virtual, perspectiva e composição modelo–vista–projeção |
 | 22–23 | [malhas.py](galeria/malhas.py) | Anel elíptico, pirâmide triangulada e esfera desenhada com linhas |
-| Exercícios de iluminação | [galeria.frag](shaders/galeria.frag) | Phong por fragmento com refletores cônicos |
+| Exercícios de iluminação | [galeria.frag](shaders/galeria.frag), [sombra.vert](shaders/sombra.vert) | Phong por fragmento e um mapa de profundidade por refletor de pedestal |
+| 25 | [particulas.py](galeria/particulas.py), [particulas.vert](shaders/particulas.vert) | Emissores com velocidade, tempo de vida e intensidade variável |
 
 O [relatório técnico](docs/relatorio.md) detalha as escolhas e registra a verificação.
 
@@ -61,8 +62,8 @@ O [relatório técnico](docs/relatorio.md) detalha as escolhas e registra a veri
 | --- | --- |
 | 0–1 min | Apresente o tema, abra a galeria e mostre a vista inicial. |
 | 1–3 min | Ande com WASD e mouse e aproxime-se de um quadro lateral. Explique a coordenada UV e os filtros de textura. |
-| 3–5 min | Passe perto de um pedestal e use **P**. Mostre a rotação em Y, a escala que forma a elipse, as faces da pirâmide e as linhas da esfera. |
-| 5–7 min | Use **L** duas vezes e compare a componente ambiente com os cones. Explique o produto escalar, a atenuação e o brilho especular. |
+| 3–5 min | Passe pelos pedestais e use **P**. Mostre como a sombra acompanha o anel e a pirâmide ao girarem. Aproxime-se da esfera para ver a sombra dos paralelos e meridianos. |
+| 5–7 min | Use **L** para comparar com a iluminação ambiente. Religue os refletores, olhe para as lentes e mostre as partículas saindo dos feixes. |
 | 7–9 min | Mostre o shader de vértices e relacione modelo, vista e projeção com a navegação. |
 | 9–10 min | Informe o link do repositório do grupo e reserve tempo para perguntas. |
 
