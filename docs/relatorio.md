@@ -8,7 +8,7 @@
 
 ### Resumo
 
-Entre Formas é uma galeria virtual que permite explorar, em primeira pessoa, uma sala com cinco quadros com atividades da disciplina e três esculturas giratórias. A aplicação usa Python, GLFW e OpenGL 3.3. A geometria é descrita por código e enviada à GPU como triângulos e segmentos de reta. Cada obra tem um refletor próprio, calculado no fragment shader com iluminação de Phong, decaimento com a distância e transição suave na borda do cone. Os três refletores dos pedestais projetam sombras dinâmicas e as oito luminárias emitem partículas luminosas. A interação permite comparar a iluminação ambiente com a contribuição dos refletores e observar as esculturas em movimento ou paradas.
+Entre Formas é uma galeria virtual que permite explorar, em primeira pessoa, uma sala com cinco quadros de atividades da disciplina e três esculturas giratórias. A aplicação usa Python, GLFW e OpenGL 3.3. A geometria é descrita por código e enviada à GPU como triângulos e segmentos de reta. Cada obra tem um refletor próprio, calculado no fragment shader com iluminação de Phong, decaimento com a distância e transição suave na borda do cone. Os três refletores dos pedestais projetam sombras dinâmicas e as oito luminárias emitem partículas luminosas. A interação permite comparar a iluminação ambiente com a contribuição dos refletores e consultar os PDFs associados aos quadros e às esculturas diretamente na galeria.
 
 ![Vista inicial da sala](galeria.jpg)
 
@@ -26,7 +26,7 @@ A **Esfera vazada** é construída com coordenadas esféricas. O código amostra
 
 A matriz de modelo combina translação, rotação e escala. Com vetores-coluna, a composição `M = T · R · S` aplica primeiro a escala local e por último posiciona a obra na sala. O shader calcula `p_clip = P · V · M · (x, y, z, 1)`. A cena usa projeção em perspectiva com campo vertical de 50° e planos de corte a 0,07 e 35 unidades. A razão de aspecto vem do tamanho atual do framebuffer.
 
-O mouse controla a direção horizontal e vertical da câmera. WASD desloca o observador no plano XZ, com velocidade ajustada pelo tempo entre quadros. A matriz de vista usa os vetores frente, direita e acima. A câmera fica a 1,59 unidade do piso e tem uma margem de colisão nas paredes e nos pedestais.
+O mouse controla a direção horizontal e vertical da câmera. WASD desloca o observador no plano XZ, com velocidade ajustada pelo tempo entre quadros. A matriz de vista usa os vetores frente, direita e acima. A câmera fica a 1,59 unidade do piso. No plano XZ, a colisão usa um raio de 0,26 unidade em torno da câmera ao verificar as paredes e as bases dos pedestais. O deslocamento em X e Z é avaliado separadamente, permitindo deslizar ao longo de um obstáculo quando apenas um dos eixos está bloqueado.
 
 ### 3. Cor, textura e iluminação
 
@@ -44,19 +44,31 @@ O passe de profundidade usa as mesmas transformações do desenho das esculturas
 
 As oito lentes atuam como emissores. Cada uma mantém dez partículas com posição inicial, velocidade, cor, tempo de vida e fase de emissão. O shader de vértices calcula a posição a partir da idade da partícula, deslocando-a na direção do feixe com uma pequena abertura lateral. Ao completar o ciclo, a partícula volta para perto da lente. Os pontos são desenhados com `GL_POINTS` e mistura aditiva. A intensidade sobe no início e diminui até a partícula desaparecer.
 
-### 5. Verificação
+### 5. Inspeção dos relatórios
 
-A cena foi renderizada em um contexto OpenGL 3.3 Core da Mesa, sem janela. Os shaders compilaram e os desenhos ocorreram sem erros de OpenGL. Foram comparadas capturas mantendo a mesma câmera e ângulo das esculturas, primeiro com os refletores ativos e depois somente com a iluminação ambiente. Com as luzes ativas e a câmera fixa, duas capturas em instantes diferentes confirmaram o efeito da rotação. As capturas das duas paredes laterais verificaram os quadros de Satélites Espaciais e do Braço Robótico. A geometria da pirâmide e dos segmentos da esfera foi conferida junto com a colisão dos três pedestais. Eventos simulados no laço principal verificaram o movimento, a pausa, o retorno à entrada e a alternância da iluminação. Os três mapas de sombra foram verificados com capturas comparativas. As capturas de perto confirmaram a sombra da pirâmide em diferentes ângulos e as linhas projetadas pela esfera sobre o pedestal. Com a escultura parada, capturas em tempos diferentes verificaram o deslocamento das partículas. A janela e os dispositivos de entrada devem ser conferidos na máquina de apresentação.
+Há sete PDFs associados a oito obras. Os quadros usam os arquivos numerados de `01.pdf` a `05.pdf`. A Órbita e a Esfera vazada abrem o mesmo arquivo, `06.pdf`. A Pirâmide abre `07.pdf`. [Associação entre obras e relatórios](../relatorios/README.md)
+
+A seleção compara a posição da câmera com o centro dos quadros e com um ponto de referência a 1,30 unidade de altura sobre cada pedestal. A interface mostra **E · Inspecionar** para a obra mais próxima a menos de 1,85 unidade, desde que o produto escalar entre a direção da câmera e a direção unitária até a obra seja de pelo menos 0,65.
+
+O aplicativo usa PDFium, via pypdfium2, para rasterizar as páginas visíveis e desenhá-las como texturas na interface OpenGL. A roda do mouse percorre o documento preservando as proporções das páginas. Durante a leitura, a câmera e os relógios de animação das esculturas e partículas ficam pausados. O botão **X** e a tecla **Esc** fecham o leitor e devolvem o controle ao visitante no mesmo ponto da sala.
+
+### 6. Verificação
+
+A cena e a interface foram testadas em um contexto OpenGL 3.3 Core da Mesa, sem janela. Capturas comparativas verificaram as mudanças de iluminação, a rotação das esculturas, as sombras dos três pedestais e o deslocamento das partículas. A geometria da Pirâmide, os segmentos da Esfera vazada e a colisão nos pedestais também foram conferidos.
+
+A verificação do acervo selecionou as oito obras em suas posições na cena, abriu os sete PDFs e percorreu os documentos até a última página. O fluxo de abrir com **E**, congelar a cena durante a leitura, rolar e fechar o relatório foi verificado com eventos simulados. A janela e os dispositivos de entrada devem ser conferidos no computador da apresentação.
 
 | Requisito | Implementação |
 | --- | --- |
 | RD01–RD03 | Galeria 3D, posições e materiais definidos em Python, com cores RGB. |
 | RD04 | Python e shaders GLSL para o processamento na GPU. |
 | RD05 | Quadros e piso com imagens mapeadas por UV. |
-| RD06 | Iluminação ambiente e oito refletores com difusa, especular e atenuação, mapas de sombra nos três pedestais e emissão de partículas nas lentes. |
-| RD07 | Câmera virtual em perspectiva com navegação em primeira pessoa. |
+| RD06 | Iluminação ambiente e oito refletores com componentes difusa e especular, atenuação e sombras nos pedestais. |
+| RD07 | Câmera virtual em perspectiva, com navegação em primeira pessoa. |
 | RD08 | Translação, rotação, escala e animação em Y. |
 | RD09 | Construção geométrica por código com GLFW e OpenGL. |
+
+Além dos requisitos de desenvolvimento, a galeria inclui emissores de partículas, colisão da câmera com o ambiente e inspeção de relatórios em PDF.
 
 ### Referências da disciplina
 

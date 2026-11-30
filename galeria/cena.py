@@ -13,6 +13,7 @@ METADE_LARGURA = 5.5
 METADE_PROFUNDIDADE = 5.2
 ALTURA = 3.62
 PEDESTAIS = ((-2.42, -.55), (0.00, -.55), (2.42, -.55))
+RELATORIOS_ESCULTURAS = (6, 7, 6)
 TOPO_PEDESTAL = .91
 MEIA_LARGURA_PEDESTAL = .47
 
@@ -31,6 +32,25 @@ QUADROS = (
     Quadro("04.png", (-5.43, 1.64, -1.78), np.pi / 2),
     Quadro("05.png", (5.43, 1.64, -1.78), -np.pi / 2),
 )
+
+
+def quadro_proximo(posicao, frente):
+    alvos = [
+        (numero, quadro.posicao)
+        for numero, quadro in enumerate(QUADROS, 1)
+    ]
+
+    for numero, (x, z) in zip(RELATORIOS_ESCULTURAS, PEDESTAIS):
+        alvos.append((numero, (x, 1.30, z)))
+
+    candidato, menor_distancia = None, 1.85
+    for numero, ponto in alvos:
+        direcao = np.asarray(ponto) - posicao
+        distancia = np.linalg.norm(direcao)
+        if distancia < menor_distancia and np.dot(direcao, frente) >= .65 * distancia:
+            candidato, menor_distancia = numero, distancia
+
+    return candidato
 
 
 @dataclass(frozen=True)

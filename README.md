@@ -1,6 +1,6 @@
 # Entre Formas
 
-Galeria virtual da disciplina de Computação Gráfica do CEFET-MG. A sala tem cinco quadros com atividades da disciplina, três esculturas giratórias e um refletor por obra. A visita acontece em primeira pessoa. Os três refletores dos pedestais projetam sombras, e as luminárias emitem pequenos pontos luminosos ao longo dos feixes.
+Galeria virtual da disciplina de Computação Gráfica do CEFET-MG. A sala tem cinco quadros com atividades da disciplina, três esculturas giratórias e um refletor por obra. Durante a visita em primeira pessoa, é possível consultar os relatórios dos quadros e das esculturas. Os três refletores dos pedestais projetam sombras e as luminárias emitem pequenos pontos luminosos ao longo dos feixes.
 
 ![Vista inicial da galeria Entre Formas](docs/galeria.jpg)
 
@@ -19,6 +19,8 @@ No Windows com PowerShell, use `py -m venv .venv` e `.\.venv\Scripts\python.exe 
 
 Se o Linux acusar ausência de OpenGL ou do backend de janela, confira as bibliotecas do sistema e o driver gráfico. Em Debian/Ubuntu, os pacotes de runtime normalmente usados são `libgl1` e `libglfw3`.
 
+## Controles
+
 | Controle | Ação |
 | --- | --- |
 | **W / A / S / D** | Andar pela sala |
@@ -26,7 +28,18 @@ Se o Linux acusar ausência de OpenGL ou do backend de janela, confira as biblio
 | **L** | Alternar os refletores, as sombras e as partículas |
 | **P** | Pausar ou retomar as esculturas |
 | **R** | Retornar à posição inicial da câmera |
-| **Esc** | Fechar a galeria |
+| **E** | Inspecionar o quadro ou a escultura que você está vendo de perto |
+| **Roda do mouse** | Rolar as páginas do relatório aberto |
+| **X** no canto superior direito | Fechar o relatório e retomar a visita |
+| **Esc** | Fechar o relatório aberto ou sair da galeria |
+
+## Relatórios das atividades
+
+O acervo reúne sete PDFs para oito obras. Os cinco quadros usam os arquivos `01.pdf` a `05.pdf`. A Órbita e a Esfera vazada compartilham o relatório `06.pdf`, e a Pirâmide usa `07.pdf`. [Lista dos relatórios](relatorios/README.md)
+
+Aproxime-se de um quadro ou de uma escultura, olhe para a obra e pressione **E** quando aparecer **Inspecionar**. A câmera, as esculturas e as partículas ficam paradas durante a leitura. Use a roda do mouse para percorrer o documento e clique no **X** ou pressione **Esc** para retomar a visita.
+
+Se já tiver uma instalação da galeria, rode `python -m pip install -r requirements.txt` no mesmo ambiente Python para incluir o leitor de PDF.
 
 ## Personalizar os quadros
 
@@ -54,17 +67,15 @@ Para trocar uma captura, substitua o arquivo ou edite a entrada correspondente e
 | Exercícios de iluminação | [galeria.frag](shaders/galeria.frag), [sombra.vert](shaders/sombra.vert) | Phong por fragmento e um mapa de profundidade por refletor de pedestal |
 | 25 | [particulas.py](galeria/particulas.py), [particulas.vert](shaders/particulas.vert) | Emissores com velocidade, tempo de vida e intensidade variável |
 
-O [relatório técnico](docs/relatorio.md) detalha as escolhas e registra a verificação.
+A colisão da câmera com paredes e pedestais e o leitor de PDFs são recursos adicionais de interação. O relatório técnico detalha a implementação e os testes. [Relatório técnico](docs/relatorio.md)
 
 ## Demonstração de até 10 minutos
 
 | Tempo | O que mostrar |
 | --- | --- |
 | 0–1 min | Apresente o tema, abra a galeria e mostre a vista inicial. |
-| 1–3 min | Ande com WASD e mouse e aproxime-se de um quadro lateral. Explique a coordenada UV e os filtros de textura. |
-| 3–5 min | Passe pelos pedestais e use **P**. Mostre como a sombra acompanha o anel e a pirâmide ao girarem. Aproxime-se da esfera para ver a sombra dos paralelos e meridianos. |
+| 1–3 min | Aproxime-se de um quadro, explique o mapeamento UV e use **E** para abrir seu relatório. Role o documento e volte à galeria pelo **X**. |
+| 3–5 min | Passe pelos pedestais e use **P**. Mostre como a sombra acompanha o anel e a pirâmide ao girarem. Aproxime-se da esfera para ver a sombra das linhas e abrir o relatório que ela compartilha com a Órbita. |
 | 5–7 min | Use **L** para comparar com a iluminação ambiente. Religue os refletores, olhe para as lentes e mostre as partículas saindo dos feixes. |
-| 7–9 min | Mostre o shader de vértices e relacione modelo, vista e projeção com a navegação. |
+| 7–9 min | Mostre a colisão com um pedestal e relacione as matrizes de modelo, vista e projeção com a navegação. |
 | 9–10 min | Informe o link do repositório do grupo e reserve tempo para perguntas. |
-
-# Galeria_Virtual_Computacao_Grafica
