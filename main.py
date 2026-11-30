@@ -8,6 +8,7 @@ from OpenGL import GL
 from galeria.camera import Camera
 from galeria.cena import Galeria, quadro_proximo
 from galeria.inspecao import Inspecao
+from galeria.menu import MenuInicial
 from galeria.particulas import Particulas
 from galeria.render import RAIZ, Renderizador
 
@@ -24,7 +25,7 @@ def main():
         glfw.window_hint(glfw.OPENGL_PROFILE, glfw.OPENGL_CORE_PROFILE)
         glfw.window_hint(glfw.OPENGL_FORWARD_COMPAT, glfw.TRUE)
         glfw.window_hint(glfw.SAMPLES, 4)
-        janela = glfw.create_window(1280, 800, TITULO, None, None)
+        janela = glfw.create_window(1280, 800, "Galeria Virtual · Entre Formas", None, None)
         if not janela:
             raise RuntimeError("Não foi possível abrir uma janela com OpenGL 3.3 Core.")
 
@@ -36,6 +37,8 @@ def main():
         renderizador.definir_luzes(galeria.luzes, galeria.indices_sombra)
         particulas = Particulas(galeria.luzes)
         inspecao = Inspecao()
+        menu = MenuInicial()
+        no_menu = True
         spots_ligados, animando = True, True
         tempo, tempo_particulas = 0.0, 0.0
         mouse_bruto = glfw.raw_mouse_motion_supported()
@@ -49,6 +52,12 @@ def main():
             if mouse_bruto and capturar:
                 glfw.set_input_mode(janela, glfw.RAW_MOUSE_MOTION, glfw.TRUE)
 
+        def entrar():
+            nonlocal no_menu
+            no_menu = False
+            glfw.set_window_title(janela, TITULO)
+            capturar_cursor(True)
+
         def fechar_leitor():
             inspecao.fechar()
             capturar_cursor(True)
@@ -56,6 +65,12 @@ def main():
         def tecla(window, chave, scancode, acao, mods):
             nonlocal spots_ligados, animando
             if acao != glfw.PRESS:
+                return
+            if no_menu:
+                if chave in (glfw.KEY_ENTER, glfw.KEY_KP_ENTER):
+                    entrar()
+                elif chave == glfw.KEY_ESCAPE:
+                    glfw.set_window_should_close(window, True)
                 return
             if inspecao.aberta:
                 if chave == glfw.KEY_ESCAPE:
@@ -77,7 +92,7 @@ def main():
                 camera.reiniciar()
 
         def mouse(window, x, y):
-            if not inspecao.aberta:
+            if not no_menu and not inspecao.aberta:
                 camera.mover_mouse(window, x, y)
 
         def rolar(window, dx, dy):
@@ -85,26 +100,34 @@ def main():
                 inspecao.rolar(dy)
 
         def clique(window, botao, acao, mods):
-            if not inspecao.aberta or botao != glfw.MOUSE_BUTTON_LEFT or acao != glfw.PRESS:
+            if botao != glfw.MOUSE_BUTTON_LEFT or acao != glfw.PRESS:
+                return
+            if not no_menu and not inspecao.aberta:
                 return
             largura, altura = glfw.get_framebuffer_size(window)
             largura_janela, altura_janela = glfw.get_window_size(window)
             if min(largura, altura, largura_janela, altura_janela) == 0:
                 return
             x, y = glfw.get_cursor_pos(window)
-            if inspecao.clicou_fechar(x * largura / largura_janela, y * altura / altura_janela,
-                                       largura, altura):
+            x = x * largura / largura_janela
+            y = y * altura / altura_janela
+            if no_menu:
+                if menu.clicou(x, y, largura, altura):
+                    entrar()
+            elif inspecao.clicou_fechar(x, y, largura, altura):
                 fechar_leitor()
 
         glfw.set_key_callback(janela, tecla)
         glfw.set_cursor_pos_callback(janela, mouse)
         glfw.set_scroll_callback(janela, rolar)
         glfw.set_mouse_button_callback(janela, clique)
-        capturar_cursor(True)
+        capturar_cursor(False)
 
         anterior = glfw.get_time()
         while not glfw.window_should_close(janela):
             glfw.poll_events()
+            if glfw.window_should_close(janela):
+                break
             atual = glfw.get_time()
             dt = min(atual - anterior, .05)
             anterior = atual
@@ -112,6 +135,10 @@ def main():
             largura, altura = glfw.get_framebuffer_size(janela)
             if largura == 0 or altura == 0:
                 glfw.wait_events_timeout(.1)
+                continue
+            if no_menu:
+                menu.desenhar(largura, altura)
+                glfw.swap_buffers(janela)
                 continue
             if not inspecao.aberta:
                 camera.mover_teclado(janela, dt)
@@ -128,6 +155,7 @@ def main():
             inspecao.desenhar(largura, altura, perto)
             glfw.swap_buffers(janela)
 
+        menu.liberar()
         inspecao.liberar()
         particulas.liberar()
         galeria.liberar()
